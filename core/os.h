@@ -39,7 +39,12 @@ b32 os_open(OS_Handle* file, char const* filename, u64 filename_len, OS_FileMode
 b32 os_read(u8* output, OS_Handle file, u64 size);
 b32 os_write(OS_Handle file, u8 const* buffer, u64 size);
 void os_close(OS_Handle file);
-void os_exit(uint code);
+void os_exit(int code);
+void os_exit_app(int code);
+// Don't cleanup
+void os_exit_process(uint code);
+
+void os_sleep(u32 milliseconds);
 
 b32 os_window_focused(OS_Window window);
 
@@ -68,3 +73,10 @@ b32 os_get_window_box(OS_Window window, int* left, int* right, int* bottom, int*
 
 u32 os_wide_string_length(u16 const* wide_string);
 u32 os_wide_string_to_string(char* buffer, u16 const* wide_string, u32 max_chars);
+
+char* os_get_command_line(void);
+
+/** Windows specific ******************************************************************************/
+
+// Validate window rect to prevent windows from spamming WM_PAINT messages
+void os_validate_window(OS_Window window);

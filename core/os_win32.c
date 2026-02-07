@@ -156,9 +156,24 @@ void os_close(OS_Handle file)
 	CloseHandle(file);
 }
 
-void os_exit(uint code)
+void os_exit(int code)
+{
+	exit(code);
+}
+
+void os_exit_app(int code)
+{
+	PostQuitMessage(code);
+}
+
+void os_exit_process(uint code)
 {
 	ExitProcess(code);
+}
+
+void os_sleep(u32 milliseconds)
+{
+	Sleep(milliseconds);
 }
 
 OS_OpenFileResult os_open_file(char const* filter)
@@ -248,4 +263,15 @@ u32 os_wide_string_to_string(char* buffer, u16 const* wide_string, u32 max_chars
 		result = (u32)WideCharToMultiByte(CP_UTF8, 0, wide_string, -1, buffer, max_chars, 0, 0);
 	}
 	return result;
+}
+
+char* os_get_command_line(void)
+{
+	char* result = GetCommandLine();
+	return result;
+}
+
+void os_validate_window(OS_Window window)
+{
+	ValidateRect(window, 0);
 }

@@ -3,7 +3,7 @@
 #include <stdarg.h>
 
 #include "base.h"
-#include "mim.h"
+#include "mimir.h"
 
 #define S(cstring) {cstring, cstr_length(cstring)}
 #define SU(string) (string).buf, (string).len
@@ -12,23 +12,33 @@
 typedef struct
 {
 	char const* buf;
-	u64 len;
+	u32 len;
 }
 String;
 
 u32 cstr_length(char const* str);
 /** Note: works when the str starts with a number **/
 b32 cstr_to_u32(u32* out, char const* str, char const** stop);
+u32 cstr_find(char const* str, u32 len, char const* substring, u32 sublen);
 
 u32 wstr_length(u16 const* str);
 
 void str_copy(char* dst, char const* src, u32 len);
 b32 str_equal(char const* a, char const* b, u32 len);
+b32 str_equal_strings(String* a, String* b);
 
-u32 str_find(char const* str, u32 len, char const* substring, u32 sublen);
+u32 str_find(String* str, String* substr);
+u32 str_find_from(String* str, String* substr, u32 start_index);
+u32 str_find_char(String* str, char c);
+u32 str_find_char_from(String* str, char c, u32 start_index);
 u32 str_find_last(char const* str, u32 len, char const* substring, u32 sublen);
-u32 str_file_extension(char* dst, char const* src, u32 len);
+String str_file_extension(char const* src, u32 len);
 
+/** Return the index of next whitespace character, starting from `index` **/
+u32 str_next_whitespace(String* str, u32 index);
+/** Return the index of next non-whitespace character, starting from `index` **/
+u32 str_next_nonwhitespace(String* str, u32 index);
+b32 str_is_whitespace(char c);
 b32 str_is_digit(char c);
 b32 str_is_alphabetic(char c);
 b32 str_is_alphanumeric(char c);

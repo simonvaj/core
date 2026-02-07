@@ -1,7 +1,7 @@
 #include "os.h"
 
 #include <sys/mman.h>
-// #include <unistd.h>
+#include <unistd.h>
 #include <time.h>
 #include <stdio.h>
 
@@ -134,9 +134,14 @@ OS_Handle os_stderr(void)
   return result;
 }
 
-void os_exit(uint code)
+void os_exit(int code)
 {
 	exit(code);
+}
+
+void os_sleep(u32 milliseconds)
+{
+	usleep(1000 * milliseconds);
 }
 
 //#include <wchar.h>

@@ -72,28 +72,7 @@ b32 cstr_to_u32(u32* out, char const* cstr, char const** stop)
 	return result;
 }
 
-u32 wstr_length(u16 const* str)
-{
-	u32 len = 0;
-	while (*str++)
-	{
-		len++;
-	}
-	return len;
-}
-
-b32 str_equal(char const* a, char const* b, u32 len)
-{
-	b32 result = mim_equal((u8*)a, (u8*)b, len);
-	return result;
-}
-
-void str_copy(char* dst, char const* src, u32 len)
-{
-	mim_copy((u8*)dst, (u8*)src, len);
-}
-
-u32 str_find(char const* str, u32 len, char const* substring, u32 sublen)
+u32 cstr_find(char const* str, u32 len, char const* substring, u32 sublen)
 {
 	u32 index = len;
 	for (u32 i = 0; i < len && index == len; i++)
@@ -107,6 +86,119 @@ u32 str_find(char const* str, u32 len, char const* substring, u32 sublen)
 				break;
 			}
 		}
+	}
+	return index;
+}
+
+u32 cstr_file_extension(char* dst, char const* src, u32 len)
+{
+	Assert(dst);
+	Assert(src);
+	u32 ext_len = 0;
+	u32 index = str_find_last(src, len, ".", 1);
+	if (index < len)
+	{
+		for (u32 i = index + 1; i < len; i++)
+		{
+			dst[i - index - 1] = src[i];
+			ext_len++;
+		}
+	}
+	return ext_len;
+}
+
+u32 wstr_length(u16 const* str)
+{
+	u32 len = 0;
+	while (*str++)
+	{
+		len++;
+	}
+	return len;
+}
+
+void str_copy(char* dst, char const* src, u32 len)
+{
+	mim_copy((u8*)dst, (u8*)src, len);
+}
+
+b32 str_equal(char const* a, char const* b, u32 len)
+{
+	b32 result = mim_equal((u8*)a, (u8*)b, len);
+	return result;
+}
+
+b32 str_equal_strings(String* a, String* b)
+{
+	b32 result = a == b;
+	if (!result)
+	{
+		if (a->len == b->len)
+		{
+			result = a->buf == b->buf || str_equal(a->buf, b->buf, b->len);
+		}
+	}
+	return result;
+}
+
+u32 str_find(String* str, String* substr)
+{
+	u32 len = str->len;
+	u32 index = len;
+	u32 sublen = substr->len;
+	for (u32 i = 0; i < len && index == len; i++)
+	{
+		index = i;
+		for (u32 j = 0; j < sublen; j++)
+		{
+			if (str->buf[i + j] != substr->buf[j])
+			{
+				index = len;
+				break;
+			}
+		}
+	}
+	return index;
+}
+
+u32 str_find_from(String* str, String* substr, u32 start_index)
+{
+	u32 len = str->len;
+	u32 index = len;
+	u32 sublen = substr->len;
+	for (u32 i = start_index; i < len && index == len; i++)
+	{
+		index = i;
+		for (u32 j = 0; j < sublen; j++)
+		{
+			if (str->buf[i + j] != substr->buf[j])
+			{
+				index = len;
+				break;
+			}
+		}
+	}
+	return index;
+}
+
+u32 str_find_char(String* str, char c)
+{
+	u32 len = str->len;
+	u32 index = 0;
+	while (index < len && str->buf[index] != c)
+	{
+		index++;
+	}
+	return index;
+}
+
+u32 str_find_char_from(String* str, char c, u32 start_index)
+{
+	u32 len = str->len;
+	u32 index = start_index;
+	while (index < len && str->buf[index] != c)
+	{
+		index++;
 	}
 	return index;
 }
@@ -132,21 +224,42 @@ u32 str_find_last(char const* str, u32 len, char const* substring, u32 sublen)
 	return index;
 }
 
-u32 str_file_extension(char* dst, char const* src, u32 len)
+String str_file_extension(char const* src, u32 len)
 {
-	Assert(dst);
-	Assert(src);
-	u32 ext_len = 0;
+	String result = {0};
 	u32 index = str_find_last(src, len, ".", 1);
 	if (index < len)
 	{
-		for (u32 i = index + 1; i < len; i++)
-		{
-			dst[i - index - 1] = src[i];
-			ext_len++;
-		}
+		result.buf = src + index;
+		result.len = len - index;
 	}
-	return ext_len;
+	return result;
+}
+
+u32 str_next_whitespace(String* str, u32 index)
+{
+	while (index < str->len && !str_is_whitespace(str->buf[index]))
+	{
+		index++;
+	}
+	u32 result = index;
+	return result;
+}
+
+u32 str_next_nonwhitespace(String* str, u32 index)
+{
+	while (index < str->len && str_is_whitespace(str->buf[index]))
+	{
+		index++;
+	}
+	u32 result = index;
+	return result;
+}
+
+b32 str_is_whitespace(char c)
+{
+	b32 result = c == ' ' || c == '\t';
+	return result;
 }
 
 b32 str_is_digit(char c)
